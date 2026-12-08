@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0B5CAB</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Build Word-based PDF templates, generate PDFs on records, and review results.</description>
+    <formFactors>Large</formFactors>
+    <label>Empowered PDF</label>
+    <logo>EPDF_Logos/EPDF_Logo.png</logo>
+    <navType>Standard</navType>
+    <tabs>EPDF_Home</tabs>
+    <tabs>EPDF_Builder</tabs>
+    <tabs>EPDF_Batch</tabs>
+    <tabs>EPDF_Template__c</tabs>
+    <tabs>EPDF_Log__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

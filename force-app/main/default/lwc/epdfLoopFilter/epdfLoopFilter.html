@@ -1,0 +1,186 @@
+<template>
+    <template lwc:if={hasRoot}>
+        <template lwc:if={loading}>
+            <div class="slds-is-relative filter-loading">
+                <lightning-spinner size="small" alternative-text="Loading related lists"></lightning-spinner>
+            </div>
+        </template>
+        <template lwc:if={loadError}>
+            <p class="slds-text-color_error slds-text-body_small">{loadError}</p>
+        </template>
+
+        <template lwc:if={showCards}>
+            <template lwc:if={showNoCardsHint}>
+                <p class="slds-text-body_small slds-text-color_weak">
+                    Upload the template to see the related lists it uses, or add one below.
+                </p>
+            </template>
+
+            <template for:each={viewCards} for:item="card">
+                <div key={card.key} class="slds-box slds-box_small slds-m-top_small filter-card">
+                    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                        <div>
+                            <p class="slds-text-title_bold">{card.rel}</p>
+                            <p class="slds-text-body_small slds-text-color_weak">{card.childObject} records</p>
+                        </div>
+                        <template lwc:if={isLoops}>
+                            <lightning-button-icon icon-name="utility:delete" variant="bare" size="medium"
+                                alternative-text="Remove this filter" title="Remove this filter"
+                                data-card={card.key} onclick={handleRemoveCard}></lightning-button-icon>
+                        </template>
+                    </div>
+
+                    <template lwc:if={card.unusedWarning}>
+                        <p class="slds-text-body_small slds-text-color_error slds-m-top_x-small">{card.unusedWarning}</p>
+                    </template>
+
+                    <p class="slds-text-body_small slds-m-top_small">Include only records where:</p>
+                    <template for:each={card.conditions} for:item="cond">
+                        <div key={cond.key} class="slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-end condition-row">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                                <lightning-combobox label="Field" variant="label-hidden"
+                                    options={card.fieldOptions} value={cond.field}
+                                    data-card={card.key} data-cond={cond.key}
+                                    onchange={handleField}></lightning-combobox>
+                            </div>
+                            <template lwc:if={cond.hasField}>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+                                    <lightning-combobox label="Condition" variant="label-hidden"
+                                        options={cond.opOptions} value={cond.op}
+                                        data-card={card.key} data-cond={cond.key}
+                                        onchange={handleOp}></lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                                    <template lwc:if={cond.showPick}>
+                                        <lightning-combobox label="Value" variant="label-hidden"
+                                            options={cond.picklistOptions} value={cond.value}
+                                            data-card={card.key} data-cond={cond.key}
+                                            onchange={handleValue}></lightning-combobox>
+                                    </template>
+                                    <template lwc:if={cond.showPicks}>
+                                        <lightning-checkbox-group label="Values" variant="label-hidden"
+                                            options={cond.picklistOptions} value={cond.values}
+                                            data-card={card.key} data-cond={cond.key}
+                                            onchange={handleValues}></lightning-checkbox-group>
+                                    </template>
+                                    <template lwc:if={cond.showDate}>
+                                        <lightning-input type="date" label="Date" variant="label-hidden"
+                                            value={cond.value} data-card={card.key} data-cond={cond.key}
+                                            onchange={handleValue}></lightning-input>
+                                    </template>
+                                    <template lwc:if={cond.showNumber}>
+                                        <lightning-input type="number" step="any" label="Number" variant="label-hidden"
+                                            value={cond.value} data-card={card.key} data-cond={cond.key}
+                                            onchange={handleValue}></lightning-input>
+                                    </template>
+                                    <template lwc:if={cond.showDays}>
+                                        <lightning-input type="number" min="1" step="1" label="Days" variant="label-hidden"
+                                            placeholder="Number of days" value={cond.value}
+                                            data-card={card.key} data-cond={cond.key}
+                                            onchange={handleValue}></lightning-input>
+                                    </template>
+                                    <template lwc:if={cond.showText}>
+                                        <lightning-input label="Text" variant="label-hidden" value={cond.value}
+                                            data-card={card.key} data-cond={cond.key}
+                                            onchange={handleValue}></lightning-input>
+                                    </template>
+                                </div>
+                            </template>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-12">
+                                <lightning-button-icon icon-name="utility:close" variant="bare"
+                                    alternative-text="Remove condition" title="Remove condition"
+                                    data-card={card.key} data-cond={cond.key}
+                                    onclick={handleRemoveCondition}></lightning-button-icon>
+                            </div>
+                            <template lwc:if={cond.incomplete}>
+                                <p class="slds-col slds-size_1-of-1 slds-text-body_small slds-text-color_weak">
+                                    Finish this condition. It isn't used until it has a value.
+                                </p>
+                            </template>
+                        </div>
+                    </template>
+                    <lightning-button class="slds-m-top_x-small" variant="base" icon-name="utility:add"
+                        label="Add condition" data-card={card.key} onclick={handleAddCondition}></lightning-button>
+
+                    <div class="slds-grid slds-wrap slds-gutters_x-small slds-m-top_small">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12">
+                            <lightning-combobox label="Sort by" options={card.sortOptions} value={card.sortField}
+                                data-card={card.key} onchange={handleSortField}></lightning-combobox>
+                        </div>
+                        <template lwc:if={card.hasSort}>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                                <lightning-combobox label="Order" options={card.dirOptions} value={card.sortDir}
+                                    data-card={card.key} onchange={handleSortDir}></lightning-combobox>
+                            </div>
+                        </template>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+                            <lightning-input type="number" min="1" step="1" label={limitLabel}
+                                placeholder="No limit" value={card.limit} data-card={card.key}
+                                onchange={handleLimit}></lightning-input>
+                        </div>
+                    </div>
+
+                    <p class="slds-text-body_small slds-m-top_small filter-summary">{card.summary}</p>
+                </div>
+            </template>
+
+            <template lwc:if={isLoops}>
+                <template lwc:if={noCards}>
+                    <lightning-combobox class="slds-m-top_small" label="Which related list do you want to filter?"
+                        options={addOptions} value={addChoice}
+                        onchange={handleAddChoice}></lightning-combobox>
+                </template>
+                <template lwc:else>
+                    <template lwc:if={showAddAnother}>
+                        <div class="slds-box slds-box_x-small slds-m-top_small">
+                            <lightning-combobox label="Which other list do you want to filter?"
+                                options={addOptions} value={addChoice}
+                                onchange={handleAddChoice}></lightning-combobox>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                Use this when your template has more than one list, like a household statement that
+                                shows gifts and household members. To narrow down {firstRel}, use <b>Add condition</b>
+                                above instead.
+                            </p>
+                            <lightning-button variant="base" label="Cancel" class="slds-m-top_xx-small"
+                                onclick={handleHideAddAnother}></lightning-button>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <lightning-button class="slds-m-top_small" variant="base" icon-name="utility:add"
+                            label="My template has another list to filter" onclick={handleShowAddAnother}></lightning-button>
+                    </template>
+                </template>
+            </template>
+
+            <template lwc:if={usesYearParam}>
+                <div class="slds-box slds-box_x-small slds-theme_shade slds-m-top_small slds-text-body_small">
+                    <b>About "the year entered when generating":</b> one template works for any year. Enter the year
+                    as <code>year=2025</code> on the Generate Document screen, in the preview's Parameters box, or in a
+                    flow's Parameters. If it's missing, generation stops with an error.
+                </div>
+            </template>
+
+            <div class="advanced-area slds-m-top_large slds-p-top_small">
+                <lightning-button class="advanced-link" variant="base" icon-name="utility:code"
+                    label="Advanced: edit as JSON" onclick={handleShowAdvanced}></lightning-button>
+                <p class="slds-text-body_small slds-text-color_weak">For admins who know SOQL. Most filters don't need this.</p>
+            </div>
+        </template>
+
+        <template lwc:if={advanced}>
+            <template lwc:if={advancedReason}>
+                <div class="slds-box slds-box_x-small slds-theme_warning slds-m-bottom_small slds-text-body_small">
+                    {advancedReason}
+                </div>
+            </template>
+            <lightning-textarea label={advancedLabel} value={advancedText}
+                onchange={handleAdvancedText}
+                field-level-help={advancedHelp}></lightning-textarea>
+            <lightning-button class="slds-m-top_x-small" variant="base" label="Back to dropdowns"
+                onclick={handleShowDropdowns}></lightning-button>
+        </template>
+    </template>
+    <template lwc:else>
+        <p class="slds-text-body_small">Choose a Root Object first.</p>
+    </template>
+</template>

@@ -1,0 +1,28 @@
+.preview {
+    border: 1px solid var(--slds-g-color-border-base-1, #dddbda);
+    border-radius: 0.25rem;
+    background: #ffffff;
+    color: #222222;
+    padding: 1rem 1.25rem;
+    min-height: 8rem;
+    max-height: 40rem;
+    overflow: auto;
+}
+
+.code {
+    font-family: Menlo, Consolas, monospace;
+}
+
+.loop-help p,
+.loop-help li {
+    max-width: 60rem;
+}
+
+.loop-example {
+    background: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    border-radius: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.25rem 0 0.5rem;
+    white-space: pre;
+    overflow-x: auto;
+}

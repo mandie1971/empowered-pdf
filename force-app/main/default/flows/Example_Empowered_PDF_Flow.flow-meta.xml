@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <description>EXAMPLE / TEMPLATE - do not activate as-is. Shows how to send year-end giving summaries with Empowered PDF: for each contact with an email who gave last year, it generates a PDF from the Empowered PDF Template named "Year-End Giving Summary", saves it to the contact&apos;s Files and emails it. To use it: open this flow, Save As a new flow, change the template name, filters and schedule, then activate your copy. Safe to re-run: contacts already emailed for the same year are skipped (see Empowered PDF Logs). In NPSP, replace Get Gifts + Gave Last Year with a Start condition on npo02__OppAmountLastYear__c Greater Than 0, and add HasOptedOutOfEmail Equals False.</description>
+    <label>Example Empowered PDF Flow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Draft</status>
+    <interviewLabel>Example Empowered PDF Flow {!$Flow.CurrentDateTime}</interviewLabel>
+
+    <formulas>
+        <name>fxLastYear</name>
+        <description>Previous calendar year, e.g. 2025 when the flow runs in 2026.</description>
+        <dataType>Number</dataType>
+        <expression>YEAR({!$Flow.CurrentDate}) - 1</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>fxYearStart</name>
+        <description>January 1 of last year.</description>
+        <dataType>Date</dataType>
+        <expression>DATE({!fxLastYear}, 1, 1)</expression>
+    </formulas>
+    <formulas>
+        <name>fxYearEnd</name>
+        <description>December 31 of last year.</description>
+        <dataType>Date</dataType>
+        <expression>DATE({!fxLastYear}, 12, 31)</expression>
+    </formulas>
+    <formulas>
+        <name>fxYearParam</name>
+        <description>Builds the Empowered PDF parameter for the previous calendar year, e.g. year=2025.</description>
+        <dataType>String</dataType>
+        <expression>"year=" &amp; TEXT({!fxLastYear})</expression>
+    </formulas>
+
+    <recordLookups>
+        <name>Get_Gifts</name>
+        <label>Get Gifts</label>
+        <description>Finds one won gift from last year for this contact (only used to decide whether to send).</description>
+        <locationX>176</locationX>
+        <locationY>252</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Gave_Last_Year</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ContactId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsWon</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CloseDate</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>fxYearStart</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>CloseDate</field>
+            <operator>LessThanOrEqualTo</operator>
+            <value>
+                <elementReference>fxYearEnd</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+
+    <decisions>
+        <name>Gave_Last_Year</name>
+        <label>Gave Last Year?</label>
+        <locationX>176</locationX>
+        <locationY>360</locationY>
+        <defaultConnectorLabel>No gifts</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Gave</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Gifts</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Generate_and_Email_Giving_Summary</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+
+    <actionCalls>
+        <name>Generate_and_Email_Giving_Summary</name>
+        <label>Generate and Email Giving Summary</label>
+        <description>Queues the Year-End Giving Summary PDF for this contact, attaches it to Files and emails it. Skips contacts already emailed for this year.</description>
+        <locationX>44</locationX>
+        <locationY>468</locationY>
+        <actionName>EPDF_Invocable</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>template</name>
+            <value>
+                <stringValue>Year-End Giving Summary</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>parameters</name>
+            <value>
+                <elementReference>fxYearParam</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendEmail</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>skipIfAlreadyDone</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Gifts</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Contact</object>
+        <schedule>
+            <frequency>Once</frequency>
+            <startDate>2027-01-15</startDate>
+            <startTime>06:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+</Flow>

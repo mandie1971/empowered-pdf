@@ -1,0 +1,97 @@
+<template>
+    <div class="home">
+        <lightning-card>
+            <div class="slds-p-horizontal_medium slds-media slds-media_center">
+                <div class="slds-media__figure slds-m-right_large">
+                    <div class="logo" style={logoStyle} role="img" aria-label="agency llc logo: empowered. by design."></div>
+                </div>
+                <div class="slds-media__body">
+                <h1 class="slds-text-heading_large welcome">Welcome to Empowered PDF</h1>
+                <p class="slds-text-body_regular slds-m-top_x-small intro">
+                    Turn a Word document into a PDF for any record. Empowered PDF fills in the record's data, saves the
+                    PDF to the record's Files, and can email it as an attachment, one record at a time or in bulk
+                    from a flow.
+                </p>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                    Empowered PDF is free. Need help with setup or templates, or just want to say hi?<a class="slds-m-left_xx-small" href={sayHiUrl}>Email me</a>
+                </p>
+                </div>
+            </div>
+        </lightning-card>
+
+        <div class="slds-grid slds-wrap slds-gutters slds-m-top_small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <lightning-card title="1. Build a template" icon-name="utility:edit_form" class="step">
+                    <div class="slds-p-horizontal_medium">
+                        <ul class="slds-list_dotted">
+                            <li>Write the document in Word. Type merge tags where data goes, like <code>{exampleTag}</code>.</li>
+                            <li>Upload the .docx in the Builder and choose the Root Object, the record each PDF is made for.</li>
+                            <li>Copy exact tags from the field picker on the right, paste them into Word, and upload again.</li>
+                            <li>Preview with a real record before you save.</li>
+                        </ul>
+                        <template lwc:if={canManage}>
+                            <lightning-button class="slds-m-top_small" variant="brand" label="Open Builder"
+                                onclick={openBuilder}></lightning-button>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+                                Templates are built by your Salesforce admin.
+                            </p>
+                        </template>
+                    </div>
+                </lightning-card>
+            </div>
+
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <lightning-card title="2. Generate a PDF" icon-name="utility:file" class="step">
+                    <div class="slds-p-horizontal_medium">
+                        <ul class="slds-list_dotted">
+                            <li>An admin adds the <b>Empowered PDF: Generate Document</b> component to a record page in Lightning App Builder.</li>
+                            <li>On the record, choose a template and click <b>Generate PDF</b>. The PDF is saved to the record's Files.</li>
+                            <li>To email it, check <b>Email the PDF to the recipient</b>. The button changes to <b>Generate &amp; Email</b>.</li>
+                        </ul>
+                    </div>
+                </lightning-card>
+            </div>
+
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <lightning-card title="3. Send in bulk" icon-name="utility:flow" class="step">
+                    <div class="slds-p-horizontal_medium">
+                        <ul class="slds-list_dotted">
+                            <li>In a flow, add the <b>Empowered PDF: Generate Document</b> action. A scheduled flow can create and email hundreds of PDFs at once.</li>
+                            <li>Start from <b>Example Empowered PDF Flow</b>. It's installed inactive: open it, click <b>Save As</b>, adjust your copy, and activate the copy.</li>
+                            <li>Leave <b>Skip If Already Done</b> on (the default) so the flow can run again without sending duplicates.</li>
+                        </ul>
+                    </div>
+                </lightning-card>
+            </div>
+
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <lightning-card title="4. Check the results" icon-name="utility:list" class="step">
+                    <div class="slds-p-horizontal_medium">
+                        <ul class="slds-list_dotted">
+                            <li>Every PDF is recorded in <b>Logs</b>: generated, emailed, skipped, or failed.</li>
+                            <li>Skipped and failed logs say why, for example a contact with no email address or one who opted out of email.</li>
+                        </ul>
+                        <div class="slds-m-top_small">
+                            <lightning-button variant="brand" label="View Logs" onclick={openLogs}></lightning-button>
+                            <lightning-button class="slds-m-left_x-small" label="View Templates"
+                                onclick={openTemplates}></lightning-button>
+                        </div>
+                    </div>
+                </lightning-card>
+            </div>
+        </div>
+
+        <lightning-card title="Tips" icon-name="utility:info" class="slds-m-top_small">
+            <div class="slds-p-horizontal_medium">
+                <ul class="slds-list_dotted">
+                    <li>Merge tags use double curly braces, like <code>{exampleTag}</code>. Copy them from the Builder's field picker so the spelling is exact.</li>
+                    <li>If a template is for a specific year, enter it when you generate, like <code>{yearParam}</code>.</li>
+                    <li>To list gifts or other related records, put the loop in a Word table. The Builder walks you through filtering which records appear.</li>
+                    <li>Users who generate PDFs need the <b>EPDF_User</b> permission set. Admins who build templates need <b>EPDF_Admin</b>.</li>
+                </ul>
+            </div>
+        </lightning-card>
+    </div>
+</template>

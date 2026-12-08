@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Save_To__c</fullName>
+    <inlineHelpText>When the batch is marked as sent, each letter is also saved as a PDF file. Id = on the record itself, or a lookup field (e.g. AccountId) to save it on the related record. Blank = don't save.</inlineHelpText>
+    <label>Save Letters To</label>
+    <length>255</length>
+    <type>Text</type>
+</CustomField>

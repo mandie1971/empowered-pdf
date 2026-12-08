@@ -1,0 +1,98 @@
+<template>
+    <div class="slds-box slds-theme_default">
+        <h3 class="slds-text-heading_small slds-m-bottom_x-small">Merge fields</h3>
+        <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+            Click a tag (or its copy icon) to copy it, then paste it into Word and re-upload. You can also highlight tags.
+        </p>
+
+        <nav class="slds-m-bottom_x-small" aria-label="Path">
+            <template for:each={breadcrumbs} for:item="crumb">
+                <span key={crumb.key}>
+                    <button class="slds-button" data-index={crumb.index} onclick={handleCrumb}>{crumb.label}</button>
+                    <span class="slds-p-horizontal_xx-small">›</span>
+                </span>
+            </template>
+        </nav>
+
+        <lightning-input type="search" label="Search fields" variant="label-hidden" placeholder="Search fields"
+            value={search} onchange={handleSearch}></lightning-input>
+
+        <template lwc:if={copiedMessage}>
+            <div class="slds-text-color_success slds-text-body_small slds-m-top_x-small">{copiedMessage}</div>
+        </template>
+        <template lwc:if={manualTag}>
+            <div class="slds-m-top_x-small">
+                <div class="slds-text-body_small slds-m-bottom_xx-small">Press Cmd+C (Ctrl+C on Windows) to copy:</div>
+                <input class="slds-input tag" type="text" readonly value={manualTag} data-id="manual-tag"
+                    onfocus={handleManualFocus} onclick={handleManualFocus} />
+            </div>
+        </template>
+        <textarea class="clip" data-id="clip" readonly tabindex="-1" aria-hidden="true"></textarea>
+        <template lwc:if={errorMessage}>
+            <div class="slds-text-color_error slds-text-body_small slds-m-top_x-small">{errorMessage}</div>
+        </template>
+        <template lwc:if={loading}>
+            <lightning-spinner alternative-text="Loading fields" size="small"></lightning-spinner>
+        </template>
+
+        <div class="picker-scroll slds-m-top_small">
+            <template lwc:if={hasSnippets}>
+                <div class="slds-text-title_caps slds-m-bottom_xx-small">Loop tags</div>
+                <template for:each={loopSnippets} for:item="s">
+                    <div key={s.key} class="row row-flex">
+                        <div class="tag-cell">
+                            <span class="tag" title="Click to copy" data-tag={s.tag} onclick={handleCopy}>{s.tag}</span>
+                            <span class="slds-text-color_weak slds-text-body_small">{s.label}</span>
+                        </div>
+                        <lightning-button-icon icon-name="utility:copy" variant="bare" alternative-text="Copy tag"
+                            data-tag={s.tag} onclick={handleCopy}></lightning-button-icon>
+                    </div>
+                </template>
+            </template>
+
+            <template lwc:if={hasChildren}>
+                <div class="slds-text-title_caps slds-m-top_small slds-m-bottom_xx-small">Related lists (loops)</div>
+                <template for:each={childRows} for:item="c">
+                    <div key={c.key} class="row row-flex">
+                        <button class="slds-button tag-button" data-rel={c.relationshipName} onclick={handleLoop}>
+                            <span class="tag">{c.relationshipName}</span>
+                            <span class="slds-text-color_weak slds-text-body_small">{c.label}</span>
+                        </button>
+                        <lightning-button-icon icon-name="utility:chevronright" variant="bare" alternative-text="Open loop fields"
+                            data-rel={c.relationshipName} onclick={handleLoop}></lightning-button-icon>
+                    </div>
+                </template>
+            </template>
+
+            <div class="slds-text-title_caps slds-m-top_small slds-m-bottom_xx-small">Fields</div>
+            <template for:each={fieldRows} for:item="f">
+                <div key={f.key} class="row row-flex">
+                    <div class="tag-cell">
+                        <span class="tag" title="Click to copy" data-tag={f.tag} onclick={handleCopy}>{f.tag}</span>
+                        <span class="slds-text-color_weak slds-text-body_small">{f.label} · {f.type}</span>
+                    </div>
+                    <lightning-button-icon icon-name="utility:copy" variant="bare" alternative-text="Copy tag"
+                        data-tag={f.tag} onclick={handleCopy}></lightning-button-icon>
+                    <template lwc:if={f.canDrill}>
+                        <lightning-button-icon icon-name="utility:chevronright" variant="bare" alternative-text="Open lookup fields"
+                            data-api={f.apiName} onclick={handleDrill}></lightning-button-icon>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:if={isRoot}>
+                <div class="slds-text-title_caps slds-m-top_small slds-m-bottom_xx-small">Special tags</div>
+                <template for:each={specialTags} for:item="s">
+                    <div key={s.key} class="row row-flex">
+                        <div class="tag-cell">
+                            <span class="tag" title="Click to copy" data-tag={s.tag} onclick={handleCopy}>{s.tag}</span>
+                            <span class="slds-text-color_weak slds-text-body_small">{s.label}</span>
+                        </div>
+                        <lightning-button-icon icon-name="utility:copy" variant="bare" alternative-text="Copy tag"
+                            data-tag={s.tag} onclick={handleCopy}></lightning-button-icon>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </div>
+</template>

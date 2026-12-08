@@ -1,0 +1,20 @@
+.filter-loading {
+    min-height: 3rem;
+}
+
+.condition-row {
+    margin-top: 0.5rem;
+}
+
+.filter-summary {
+    font-style: italic;
+}
+
+.advanced-area {
+    border-top: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+}
+
+.advanced-link {
+    --slds-c-button-text-color: var(--slds-g-color-neutral-base-50, #747474);
+    --slds-c-button-text-color-hover: var(--slds-g-color-neutral-base-30, #444444);
+}

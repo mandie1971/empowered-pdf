@@ -1,0 +1,61 @@
+.picker-scroll {
+    max-height: 32rem;
+    overflow-y: auto;
+}
+
+.row {
+    border-bottom: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+    padding: 0.25rem 0;
+}
+
+.row-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tag-button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    line-height: 1.3;
+    white-space: normal;
+    flex: 1;
+}
+
+.tag {
+    font-family: Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    color: var(--slds-g-color-brand-base-40, #0b5cab);
+    word-break: break-all;
+}
+
+/* Off-screen but focusable/selectable, which execCommand('copy') needs. */
+.clip {
+    position: fixed;
+    top: 0;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.tag-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.tag-cell .tag {
+    cursor: copy;
+    user-select: all;
+    -webkit-user-select: all;
+}
+
+.tag-cell .tag:hover {
+    text-decoration: underline;
+}

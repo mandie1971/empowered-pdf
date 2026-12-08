@@ -1,0 +1,43 @@
+<template>
+    <lightning-card title="Generate Document" icon-name="standard:document">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={busy}>
+                <lightning-spinner alternative-text="Working" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={noTemplates}>
+                <p class="slds-text-color_weak">No active Empowered PDF templates exist for this object yet.</p>
+            </template>
+            <template lwc:else>
+                <lightning-combobox label="Template" options={templateOptions} value={templateId}
+                    onchange={handleTemplateChange} placeholder="Choose a template"></lightning-combobox>
+
+                <template for:each={params} for:item="p">
+                    <lightning-input key={p.key} label={p.label} value={p.value} data-name={p.name}
+                        onchange={handleParamChange}></lightning-input>
+                </template>
+
+                <template lwc:if={hasTemplate}>
+                    <lightning-input type="checkbox" label="Email the PDF to the recipient" checked={emailIt}
+                        onchange={handleEmailToggle} class="slds-m-top_small"></lightning-input>
+                </template>
+
+                <template lwc:if={hasPreview}>
+                    <div class="preview slds-m-top_small" lwc:dom="manual" data-id="preview"></div>
+                </template>
+            </template>
+        </div>
+
+        <div slot="footer" class="slds-grid slds-grid_align-end">
+            <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
+            <lightning-button label="Preview" onclick={handlePreview} disabled={actionsDisabled}
+                class="slds-m-right_x-small"></lightning-button>
+            <lightning-button variant="brand" label={generateLabel} onclick={handleGenerate}
+                disabled={actionsDisabled}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

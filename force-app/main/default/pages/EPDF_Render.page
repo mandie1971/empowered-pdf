@@ -1,0 +1,12 @@
+<apex:page controller="EPDF_RenderController" renderAs="pdf" applyHtmlTag="false" applyBodyTag="false"
+           showHeader="false" sidebar="false" standardStylesheets="false" cache="false">
+    <html>
+        <head>
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <style type="text/css"><apex:outputText value="{!css}" escape="false" /></style>
+        </head>
+        <body>
+            <apex:outputText value="{!html}" escape="false" />
+        </body>
+    </html>
+</apex:page>

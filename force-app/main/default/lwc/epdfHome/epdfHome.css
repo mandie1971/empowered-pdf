@@ -1,0 +1,32 @@
+.home {
+    max-width: 75rem;
+}
+
+.intro {
+    max-width: 60rem;
+}
+
+.step {
+    display: block;
+    height: 100%;
+}
+
+/* Brand colors: purple on light backgrounds, cream in Salesforce dark mode (SLDS 2 sets color-scheme). */
+.logo,
+.welcome {
+    --epdf-brand: light-dark(#18062c, #fffaea);
+}
+
+/* The logo PNG is a stencil filled with the brand color. 492 x 600 image. */
+.logo {
+    display: block;
+    height: 11rem;
+    width: 9rem;
+    background-color: var(--epdf-brand);
+    -webkit-mask: var(--epdf-logo) center / contain no-repeat;
+    mask: var(--epdf-logo) center / contain no-repeat;
+}
+
+.welcome {
+    color: var(--epdf-brand);
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recipient_Field__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>Path from the root record to the Contact to email, e.g. npsp__Primary_Contact__c. Leave blank when the root object is Contact.</inlineHelpText>
+    <label>Recipient Field</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+</CustomField>

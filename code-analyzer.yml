@@ -1,0 +1,5 @@
+# Code Analyzer settings for Empowered PDF.
+# The flow engine needs Python 3.10 or newer; the macOS default python3 is 3.9.
+engines:
+  flow:
+    python_command: /opt/homebrew/bin/python3.12

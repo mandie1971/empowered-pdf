@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Loop_Config__c</fullName>
+    <inlineHelpText>Optional. Picks which related records a {{#each}}, {{sum}}, or {{count}} tag includes, e.g. {"Opportunities": {"where": "IsWon = true AND CALENDAR_YEAR(CloseDate) = :year"}}. Leave blank if the template has no loop or should include every related record.</inlineHelpText>
+    <label>Loop Config (JSON)</label>
+    <length>32768</length>
+    <type>LongTextArea</type>
+    <visibleLines>6</visibleLines>
+</CustomField>

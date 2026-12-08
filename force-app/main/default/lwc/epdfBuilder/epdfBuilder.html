@@ -1,0 +1,249 @@
+<template>
+    <lightning-card title="Empowered PDF Template Builder" icon-name="standard:document">
+        <div slot="actions">
+            <lightning-button-menu label="Import / Export" icon-name="utility:down" menu-alignment="right"
+                alternative-text="Import or export templates" onselect={handleTransferMenu} disabled={busy}>
+                <lightning-menu-item value="exportOne" label="Export this template" prefix-icon-name="utility:download"
+                    disabled={exportCurrentDisabled}></lightning-menu-item>
+                <lightning-menu-item value="exportAll" label="Export all templates" prefix-icon-name="utility:download"
+                    disabled={exportAllDisabled}></lightning-menu-item>
+                <lightning-menu-item value="import" label="Import from file" prefix-icon-name="utility:upload"></lightning-menu-item>
+            </lightning-button-menu>
+            <input type="file" accept=".json,application/json" class="import-input slds-hide"
+                onchange={handleImportFile} />
+        </div>
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={busy}>
+                <lightning-spinner alternative-text="Working" size="medium"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <lightning-layout multiple-rows>
+                <!-- Settings -->
+                <lightning-layout-item size="12" medium-device-size="7" padding="around-small">
+                    <lightning-combobox label="Template" options={templateOptions} value={selectedTemplateId}
+                        onchange={handleTemplateSelect}></lightning-combobox>
+
+                    <lightning-input label="Template Name" value={tpl.name} data-field="name" onchange={handleField}
+                        required field-level-help="Flows reference templates by this name, so it stays the same across orgs."></lightning-input>
+
+                    <lightning-textarea label="Description" value={tpl.description} class="description"
+                        data-field="description" onchange={handleField}
+                        field-level-help="Notes for admins about what this template is for. Not shown on the PDF."></lightning-textarea>
+
+                    <lightning-combobox label="Root Object" options={objectOptions} value={tpl.rootObject}
+                        data-field="rootObject" onchange={handleField} required
+                        placeholder="The object each document is generated for (e.g. Contact)"></lightning-combobox>
+
+                    <lightning-input type="checkbox" label="Active" checked={tpl.active} data-field="active"
+                        onchange={handleField} class="slds-m-top_x-small"></lightning-input>
+
+                    <lightning-input label="File Name Pattern" value={tpl.fileNamePattern}
+                        data-field="fileNamePattern" onchange={handleField}
+                        placeholder={fileNamePlaceholder}></lightning-input>
+
+                    <div class="slds-m-top_medium">
+                        <lightning-input type="file" label="Upload Word template (.docx)" accept=".docx"
+                            onchange={handleFile} disabled={busy}></lightning-input>
+                        <template lwc:if={pendingUploadLabel}>
+                            <p class="slds-text-body_small slds-text-color_success">{pendingUploadLabel}</p>
+                        </template>
+                        <template lwc:if={mammothMissing}>
+                            <p class="slds-text-color_error slds-text-body_small">
+                                Word upload is unavailable: the mammoth static resource is a placeholder. See README step 1.
+                            </p>
+                        </template>
+                        <template lwc:if={hasWarnings}>
+                            <div class="slds-box slds-box_x-small slds-theme_warning slds-m-top_x-small">
+                                <p class="slds-text-title_bold">{notesTitle}</p>
+                                <template for:each={warnings} for:item="w">
+                                    <p key={w.key} class="slds-text-body_small">{w.text}</p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <lightning-accordion allow-multiple-sections-open active-section-name={openSections}
+                        class="slds-m-top_medium">
+                        <lightning-accordion-section name="loops" label="Lists and totals (loops)">
+                            <div class="loop-help slds-text-body_small">
+                                <lightning-radio-group name="loopUse" label={loopUseQuestion}
+                                    options={loopUseOptions} value={loopUse}
+                                    onchange={handleLoopUse}></lightning-radio-group>
+                                <p class="slds-text-color_weak slds-m-top_xx-small">
+                                    Related records are records linked to this one, such as a Contact's gifts
+                                    (Opportunities), an Account's Contacts, or a Campaign's members. The field picker
+                                    lists them under <b>Related lists (loops)</b>.
+                                </p>
+
+                                <template lwc:if={showLoopMismatch}>
+                                    <div class="slds-box slds-box_x-small slds-theme_warning slds-m-top_small">
+                                        This template uses <code>{eachTag}</code>, <code>{sumTag}</code>, or <code>{countTag}</code>, so it does list or add up related records.
+                                    </div>
+                                </template>
+
+                                <template lwc:if={showNoLoopHelp}>
+                                    <p class="slds-m-top_small">
+                                        Nothing to set up here. Fields from this record, including total fields
+                                        like <code>npo02__OppAmountLastYear__c</code>, and parent fields like <code>Account.Name</code> work without a loop.
+                                    </p>
+                                </template>
+
+                                <template lwc:if={showLoopScope}>
+                                    <p class="slds-m-top_small">
+                                        Use <code>{eachTag}</code> to list them (one row per record), <code>{sumTag}</code> to add up a field, or <code>{countTag}</code> to
+                                        count them.
+                                    </p>
+                                    <lightning-radio-group class="slds-m-top_small" name="loopScope"
+                                        label="Which related records should it include?"
+                                        options={loopScopeOptions} value={loopScope}
+                                        onchange={handleLoopScope}></lightning-radio-group>
+                                </template>
+
+                            </div>
+                            <template lwc:if={showLoopFilter}>
+                                <div class="slds-m-top_small">
+                                    <c-epdf-loop-filter root-object={tpl.rootObject} body={tpl.body}
+                                        value={tpl.loopConfig} onfilterchange={handleLoopConfig}></c-epdf-loop-filter>
+                                </div>
+                            </template>
+                        </lightning-accordion-section>
+
+                        <lightning-accordion-section name="email" label="Email">
+                            <lightning-radio-group name="emailUse" label="Will this PDF be emailed as an attachment?"
+                                options={emailUseOptions} value={emailUse}
+                                onchange={handleEmailUse}></lightning-radio-group>
+
+                            <template lwc:if={showEmailSettings}>
+                                <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                    Saving these settings doesn't send anything. Email goes out only when someone checks <b>Email the PDF to the recipient</b> on the Generate Document screen, or a flow sets <b>Email to Recipient</b> to True.
+                                </p>
+
+                                <template lwc:if={needsRootObject}>
+                                    <p class="slds-text-body_small slds-m-top_small">
+                                        Choose a Root Object first. Which fields you need depends on it.
+                                    </p>
+                                </template>
+
+                                <template lwc:else>
+                                    <p class="slds-text-title_bold slds-m-top_small">Who receives it</p>
+                                    <template lwc:if={rootIsRecipient}>
+                                        <p class="slds-text-body_small">
+                                            The email goes to the {tpl.rootObject} the PDF is made for. Nothing to set
+                                            here unless it should go to someone else.
+                                        </p>
+                                    </template>
+                                    <template lwc:else>
+                                        <p class="slds-text-body_small">
+                                            {rootWithArticle} can't receive email, so pick the Contact to send it to. <b>Required</b> for emailing.
+                                        </p>
+                                    </template>
+                                    <lightning-combobox class="slds-m-top_x-small" label={recipientLabel}
+                                        options={recipientOptions} value={recipientChoice}
+                                        required={recipientRequired} onchange={handleRecipientChoice}
+                                        placeholder="Select a field"
+                                        field-level-help="Lookup fields on the Root Object that point to a Contact or Lead."></lightning-combobox>
+                                    <template lwc:if={showRecipientPath}>
+                                        <lightning-input class="slds-m-top_x-small" label="Field path"
+                                            value={tpl.recipientField} data-field="recipientField"
+                                            onchange={handleField} required={recipientRequired}
+                                            placeholder="e.g. Account.npe01__One2OneContact__c"
+                                            field-level-help="A path from the Root Object to a Contact, Lead, or User Id."></lightning-input>
+                                    </template>
+
+                                    <p class="slds-text-title_bold slds-m-top_medium">Who it comes from</p>
+                                    <lightning-combobox label="Send From" options={senderOptions}
+                                        value={senderChoice} onchange={handleSender}
+                                        field-level-help="Verified addresses from Setup > Organization-Wide Addresses. The running user's profile must be allowed to use the address."></lightning-combobox>
+                                    <template lwc:if={senderMissing}>
+                                        <p class="slds-text-body_small slds-text-color_error slds-m-top_xx-small">
+                                            {tpl.orgWideEmailAddress} isn't a verified org-wide address in this org.
+                                            Emails will fail until it's set up, or choose another.
+                                        </p>
+                                    </template>
+
+                                    <p class="slds-text-title_bold slds-m-top_medium">What it says</p>
+                                    <lightning-input label="Email Subject" value={tpl.emailSubject}
+                                        data-field="emailSubject" onchange={handleField}
+                                        placeholder={subjectPlaceholder}
+                                        field-level-help="Merge tags work. If blank, the template name is used."></lightning-input>
+                                    <lightning-textarea label="Email Body (HTML, merge tags allowed)" value={tpl.emailBody}
+                                        data-field="emailBody" onchange={handleField}
+                                        placeholder="Please find your document attached."
+                                        field-level-help="If blank, the body is: Please find your document attached."></lightning-textarea>
+                                </template>
+                            </template>
+                        </lightning-accordion-section>
+
+                        <lightning-accordion-section name="custom" label="Custom CSS and HTML">
+                            <lightning-radio-group name="customUse" label="Do you want to add your own CSS or edit the HTML?"
+                                options={customUseOptions} value={customUse}
+                                onchange={handleCustomUse}></lightning-radio-group>
+                            <template lwc:if={showCustom}>
+                                <lightning-textarea class="slds-m-top_small" label="Page CSS" value={tpl.pageCss}
+                                    data-field="pageCss" onchange={handleField}
+                                    field-level-help="Applied to the PDF. After an upload, this holds the page layout from Word (margins, header, footer). Add your own rules below it."></lightning-textarea>
+                                <p class="slds-text-body_small slds-text-color_weak">Example: <code>{cssExample}</code> adds a line under each table cell.</p>
+                                <lightning-textarea class="slds-m-top_small body-html" label="Body HTML" value={tpl.body}
+                                    data-field="body" onchange={handleField}
+                                    field-level-help="The template converted from Word. Changes here are replaced by the next .docx upload."></lightning-textarea>
+                                <p class="slds-text-body_small slds-text-color_weak">{bodySizeLabel}</p>
+                            </template>
+                            <template lwc:if={bodyTooLong}>
+                                <p class="slds-text-color_error slds-text-body_small">
+                                    The template is too large. Use smaller images or remove unused content.
+                                </p>
+                            </template>
+                        </lightning-accordion-section>
+
+                    </lightning-accordion>
+
+                    <div class="slds-m-top_medium">
+                        <lightning-button variant="brand" label="Save Template" onclick={handleSave}
+                            disabled={saveDisabled}></lightning-button>
+                    </div>
+                </lightning-layout-item>
+
+                <!-- Field picker -->
+                <lightning-layout-item size="12" medium-device-size="5" padding="around-small">
+                    <template lwc:if={tpl.rootObject}>
+                        <c-epdf-field-picker object-api-name={tpl.rootObject}></c-epdf-field-picker>
+                    </template>
+                    <template lwc:else>
+                        <div class="slds-box slds-text-color_weak">Choose a Root Object to browse merge fields.</div>
+                    </template>
+                </lightning-layout-item>
+
+                <!-- Previews -->
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">Template layout</h3>
+                    <div class="preview" lwc:dom="manual" data-id="raw"></div>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">Merged preview</h3>
+                    <lightning-layout>
+                        <lightning-layout-item flexibility="auto" padding="horizontal-small">
+                            <lightning-input label="Sample Record Id" value={previewRecordId}
+                                data-field="previewRecordId" onchange={handlePreviewInput}></lightning-input>
+                        </lightning-layout-item>
+                        <lightning-layout-item flexibility="auto" padding="horizontal-small">
+                            <lightning-input label="Parameters" placeholder="year=2025" value={previewParams}
+                                data-field="previewParams" onchange={handlePreviewInput}></lightning-input>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <lightning-button label="Preview" icon-name="utility:preview" onclick={handlePreview}
+                        class="slds-m-vertical_x-small" disabled={busy}></lightning-button>
+                    <div class="preview" lwc:dom="manual" data-id="merged"></div>
+                </lightning-layout-item>
+            </lightning-layout>
+        </div>
+
+    </lightning-card>
+</template>

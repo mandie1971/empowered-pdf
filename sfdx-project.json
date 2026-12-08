@@ -1,0 +1,39 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true,
+      "package": "Empowered PDF",
+      "versionName": "Version 1.4",
+      "versionNumber": "1.4.0.NEXT",
+      "versionDescription": "Generate PDFs from Word templates with merge tags; attach to records and email in bulk from Flow.",
+      "definitionFile": "config/project-scratch-def.json",
+      "ancestorVersion": "HIGHEST"
+    }
+  ],
+  "name": "empoweredPDF",
+  "namespace": "agncy",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "68.0",
+  "packageAliases": {
+    "Empowered PDF Unlocked": "0Hofj0000005KR7CAM",
+    "Empowered PDF Unlocked@0.1.0-1": "04tfj000000jYGrAAM",
+    "Empowered PDF Unlocked@0.1.0-2": "04tfj000000jbbJAAQ",
+    "Empowered PDF Unlocked@0.1.0-3": "04tfj000000jbppAAA",
+    "Empowered PDF": "0Hofj0000005MeDCAU",
+    "Empowered PDF@1.0.0-1": "04tfj000000joWvAAI",
+    "Empowered PDF@1.0.0-2": "04tfj000000jqSHAAY",
+    "Empowered PDF@1.1.0-1": "04tfj000000jqYjAAI",
+    "Empowered PDF@1.1.0-2": "04tfj000000kduPAAQ",
+    "Empowered PDF@1.1.0-3": "04tfj000000keLpAAI",
+    "Empowered PDF@1.1.0-4": "04tfj000000kegnAAA",
+    "Empowered PDF@1.1.0-5": "04tfj000000kes5AAA",
+    "Empowered PDF@1.1.0-6": "04tfj000000lEabAAE",
+    "Empowered PDF@1.1.0-7": "04tfj000000lFTRAA2",
+    "Empowered PDF@1.1.0-8": "04tfj000000lo2zAAA",
+    "Empowered PDF@1.2.0-1": "04tfj000000loB3AAI",
+    "Empowered PDF@1.3.0-1": "04tfj000000nGA6AAM",
+    "Empowered PDF@1.3.0-2": "04tfj000000nUcrAAE",
+    "Empowered PDF@1.4.0-1": "04tfj000000qYNNAA2"
+  }
+}

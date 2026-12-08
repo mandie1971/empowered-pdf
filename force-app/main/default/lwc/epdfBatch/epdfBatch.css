@@ -1,0 +1,17 @@
+.batch {
+    max-width: 75rem;
+}
+
+.spinner-area {
+    min-height: 4rem;
+}
+
+.steps li {
+    margin-bottom: 0.75rem;
+}
+
+.preview-box {
+    max-height: 40rem;
+    overflow: auto;
+    background: #ffffff;
+}

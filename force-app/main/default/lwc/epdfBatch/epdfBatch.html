@@ -1,0 +1,247 @@
+<template>
+    <div class="batch">
+        <lightning-card title="Batch Letters" icon-name="standard:email">
+            <template lwc:if={isAdmin}>
+                <lightning-button slot="actions" label="New Batch Selection" icon-name="utility:add"
+                    onclick={handleNew} disabled={busy}></lightning-button>
+            </template>
+            <p class="slds-p-horizontal_medium slds-text-body_regular">
+                {introText}
+            </p>
+        </lightning-card>
+
+        <template lwc:if={loading}>
+            <div class="slds-is-relative slds-m-top_large spinner-area">
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </div>
+        </template>
+        <template lwc:elseif={errorMessage}>
+            <div class="slds-box slds-theme_error slds-m-top_small" role="alert">{errorMessage}</div>
+        </template>
+        <template lwc:elseif={editing}>
+            <lightning-card title={editTitle} class="slds-m-top_small">
+                <div class="slds-p-horizontal_medium">
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-input label="Name" required value={draft.name} data-field="name"
+                                onchange={handleDraft} placeholder="e.g. Letter Requested"></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox label="Object" options={objectOptions} value={draft.objectApiName}
+                                data-field="objectApiName" onchange={handleDraft}
+                                field-level-help="The records that get letters, usually Contact."></lightning-combobox>
+                        </div>
+                    </div>
+
+                    <h3 class="slds-text-title_caps slds-m-top_medium">Who gets a letter</h3>
+                    <c-epdf-loop-filter mode="records" root-object={draft.objectApiName} value={draft.filter}
+                        onfilterchange={handleFilter}></c-epdf-loop-filter>
+
+                    <h3 class="slds-text-title_caps slds-m-top_medium">Templates</h3>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox label="Letter template" options={templateChoices}
+                                value={draft.letterTemplateId} data-field="letterTemplateId"
+                                onchange={handleDraft}></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox label="Label template" options={templateChoices}
+                                value={draft.labelTemplateId} data-field="labelTemplateId" onchange={handleDraft}
+                                field-level-help="A Word label sheet made with Mailings > Labels, with merge tags in each label and «Next Record» between them."></lightning-combobox>
+                        </div>
+                    </div>
+
+                    <h3 class="slds-text-title_caps slds-m-top_medium">After printing (Mark as Sent)</h3>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox label="Clear this field" options={clearChoices}
+                                value={draft.clearField} data-field="clearField" onchange={handleDraft}
+                                field-level-help="Usually the field that requested the letter, so the next batch starts empty."></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox label="Set this date field to today" options={dateChoices}
+                                value={draft.dateField} data-field="dateField" onchange={handleDraft}></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox label="Save a copy of each letter on" options={saveToChoices}
+                                value={draft.saveTo} data-field="saveTo" onchange={handleDraft}
+                                disabled={noLetterTemplate}
+                                field-level-help="Each letter is also saved as its own PDF in Files, e.g. a tax receipt on the donor's Account. Needs a letter template."></lightning-combobox>
+                        </div>
+                    </div>
+
+                    <div class="slds-m-top_medium slds-m-bottom_small">
+                        <lightning-button variant="brand" label="Save" onclick={handleSave} disabled={busy}></lightning-button>
+                        <lightning-button class="slds-m-left_x-small" label="Cancel" onclick={handleCancelEdit}></lightning-button>
+                    </div>
+                </div>
+            </lightning-card>
+        </template>
+        <template lwc:elseif={hasSelections}>
+            <div class="slds-grid slds-wrap slds-gutters slds-m-top_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+                    <lightning-card title="Saved Batch Selections">
+                        <nav class="slds-nav-vertical slds-nav-vertical_compact" aria-label="Saved batch selections">
+                            <ul>
+                                <template for:each={selectionItems} for:item="s">
+                                    <li key={s.id} class={s.itemClass}>
+                                        <a href="#" class="slds-nav-vertical__action" data-id={s.id}
+                                            aria-current={s.ariaCurrent} onclick={handleSelect}>{s.name}</a>
+                                    </li>
+                                </template>
+                            </ul>
+                        </nav>
+                    </lightning-card>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-4">
+                    <template lwc:if={selected}>
+                        <lightning-card title={selected.name}>
+                            <template lwc:if={isAdmin}>
+                                <lightning-button-group slot="actions">
+                                    <lightning-button label="Edit" onclick={handleEdit} disabled={busy}></lightning-button>
+                                    <lightning-button label="Delete" onclick={handleDelete} disabled={busy}></lightning-button>
+                                </lightning-button-group>
+                            </template>
+                            <div class="slds-p-horizontal_medium">
+                                <template lwc:if={summaryError}>
+                                    <div class="slds-box slds-theme_error" role="alert">{summaryError}</div>
+                                </template>
+                                <template lwc:elseif={summary}>
+                                    <div class="slds-box slds-theme_shade">
+                                        <template lwc:if={openBatch}>
+                                            <p class="slds-text-heading_small">
+                                                {openBatchHeading}<b>{openBatchCountText}</b>
+                                            </p>
+                                            <p class="slds-text-body_small slds-text-color_weak">Created {openBatchWhen}. Mark as Sent once they're in the mail.</p>
+                                        </template>
+                                        <template lwc:else>
+                                            <p class="slds-text-heading_small"><b>{willPrintText}</b></p>
+                                            <template lwc:if={noRecords}>
+                                                <p class="slds-text-body_small slds-text-color_weak">Nobody matches this batch selection right now, so there is nothing to print.</p>
+                                            </template>
+                                            <template lwc:if={summary.tooMany}>
+                                                <p class="slds-text-body_small slds-text-color_error">
+                                                    More than {summary.maxBatch} records match. An admin can set "At most (records)"
+                                                    in the filter to print them in smaller batches.
+                                                </p>
+                                            </template>
+                                            <template lwc:if={justPrinted}>
+                                                <p class="slds-text-body_small slds-m-top_x-small">{justPrintedText}</p>
+                                            </template>
+                                        </template>
+
+                                        <ol class="slds-list_ordered slds-m-top_small steps">
+                                            <li>
+                                                <lightning-button variant="brand" label="Print Letters" icon-name="utility:print"
+                                                    onclick={handlePrintOpenLetters} disabled={lettersDisabled}></lightning-button>
+                                                <span class="slds-m-left_small slds-text-body_small">{printLettersText}</span>
+                                            </li>
+                                            <li>
+                                                <lightning-button variant="brand" label="Print Labels" icon-name="utility:print"
+                                                    onclick={handlePrintOpenLabels} disabled={labelsDisabled}></lightning-button>
+                                                <span class="slds-m-left_small slds-text-body_small">{printLabelsText}</span>
+                                            </li>
+                                            <template lwc:if={hasFieldUpdates}>
+                                                <li>
+                                                    <lightning-button label="Mark as Sent" icon-name="utility:check"
+                                                        onclick={handleMarkSent} disabled={markSentDisabled}></lightning-button>
+                                                    <span class="slds-m-left_small slds-text-body_small">{afterPrintText}</span>
+                                                </li>
+                                            </template>
+                                        </ol>
+                                        <template lwc:if={showNoFieldUpdates}>
+                                            <p class="slds-text-body_small slds-text-color_weak">{noFieldUpdatesText}</p>
+                                        </template>
+                                        <template lwc:if={openBatch}>
+                                            <template lwc:if={openBatch.error}>
+                                                <p class="slds-text-color_error slds-text-body_small slds-m-top_small">{openBatch.error}</p>
+                                            </template>
+                                        </template>
+                                        <template lwc:if={showPreviewButton}>
+                                            <div class="slds-m-top_small">
+                                                <lightning-button label={previewLabel} icon-name="utility:preview"
+                                                    onclick={handlePreview} disabled={busy}></lightning-button>
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <template lwc:if={popupUrl}>
+                                        <p class="slds-m-top_small">
+                                            Your browser blocked the new tab.
+                                            <a href={popupUrl} target="_blank" rel="noopener">{popupLabel}</a>
+                                        </p>
+                                    </template>
+                                    <template lwc:if={busy}>
+                                        <div class="slds-is-relative slds-m-top_medium spinner-area">
+                                            <lightning-spinner size="small" alternative-text="Working"></lightning-spinner>
+                                        </div>
+                                    </template>
+
+                                    <template lwc:if={previewOpen}>
+                                        <div class="slds-box slds-m-top_small preview-box" lwc:dom="manual"></div>
+                                    </template>
+
+                                    <template lwc:if={hasPastBatches}>
+                                        <h3 class="slds-text-title_caps slds-m-top_large">Recent batches</h3>
+                                        <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small slds-m-bottom_x-small">
+                                            Deleting a batch from Logs means you can't print the full batch again. Saved letter copies and Mark as Sent field changes stay on the records.
+                                        </p>
+                                        <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                                            <thead>
+                                                <tr class="slds-line-height_reset">
+                                                    <th scope="col">Batch</th>
+                                                    <th scope="col">Created</th>
+                                                    <th scope="col">Letters</th>
+                                                    <th scope="col">Status</th>
+                                                    <th scope="col">Print again</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={pastBatches} for:item="b">
+                                                    <tr key={b.id}>
+                                                        <td><a href={b.url} target="_blank" rel="noopener">{b.name}</a></td>
+                                                        <td>{b.when}</td>
+                                                        <td>{b.recordCount}</td>
+                                                        <td>{b.sentText}</td>
+                                                        <td>
+                                                            <template lwc:if={hasLetters}>
+                                                                <lightning-button variant="base" label="Letters" data-id={b.id}
+                                                                    onclick={handlePrintLetters} disabled={busy}></lightning-button>
+                                                            </template>
+                                                            <template lwc:if={hasLabels}>
+                                                                <lightning-button class="slds-m-left_small" variant="base" label="Labels"
+                                                                    data-id={b.id} onclick={handlePrintLabels} disabled={busy}></lightning-button>
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </template>
+                                </template>
+                                <template lwc:else>
+                                    <div class="slds-is-relative spinner-area">
+                                        <lightning-spinner size="small" alternative-text="Counting records"></lightning-spinner>
+                                    </div>
+                                </template>
+                            </div>
+                        </lightning-card>
+                    </template>
+                </div>
+            </div>
+        </template>
+        <template lwc:else>
+            <lightning-card class="slds-m-top_small">
+                <div class="slds-p-horizontal_medium">
+                    <template lwc:if={isAdmin}>
+                        <p>No batch selections yet. Click <b>New Batch Selection</b> to choose who gets letters and which templates to print.</p>
+                    </template>
+                    <template lwc:else>
+                        <p>No batch selections yet. Ask your Empowered PDF admin to set one up.</p>
+                    </template>
+                </div>
+            </lightning-card>
+        </template>
+    </div>
+</template>

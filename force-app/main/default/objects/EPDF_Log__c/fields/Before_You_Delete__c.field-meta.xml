@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Before_You_Delete__c</fullName>
+    <description>Shown on batch logs: what deleting a batch does and doesn't undo. Blank on single-PDF logs.</description>
+    <externalId>false</externalId>
+    <formula>IF(ISBLANK(Selection__c), &quot;&quot;, &quot;Deleting this batch means you can&apos;t print the full batch again. Saved letter copies and Mark as Sent field changes stay on the records.&quot;)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Before You Delete</label>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

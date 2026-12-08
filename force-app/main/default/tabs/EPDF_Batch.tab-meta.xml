@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Print letters and mailing labels for many records at once.</description>
+    <label>Batch Letters</label>
+    <lwcComponent>epdfBatch</lwcComponent>
+    <motif>Custom23: Envelope</motif>
+</CustomTab>

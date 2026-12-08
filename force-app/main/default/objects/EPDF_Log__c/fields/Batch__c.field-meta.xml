@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Batch__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <inlineHelpText>The Batch Letters batch this letter was printed in.</inlineHelpText>
+    <label>From Batch</label>
+    <referenceTo>EPDF_Log__c</referenceTo>
+    <relationshipLabel>Saved Letters</relationshipLabel>
+    <relationshipName>EPDF_Saved_Letters</relationshipName>
+    <type>Lookup</type>
+</CustomField>

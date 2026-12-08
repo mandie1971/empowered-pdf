@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>No longer used: Empowered PDF is free since 1.2 and needs no activation key. Kept because it shipped in earlier package versions.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>Empowered PDF License</label>
+    <visibility>Protected</visibility>
+</CustomObject>

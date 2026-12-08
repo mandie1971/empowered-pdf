@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Label_Template__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Label Template</label>
+    <referenceTo>EPDF_Template__c</referenceTo>
+    <relationshipLabel>Batch Selections (Labels)</relationshipLabel>
+    <relationshipName>EPDF_Label_Selections</relationshipName>
+    <type>Lookup</type>
+</CustomField>

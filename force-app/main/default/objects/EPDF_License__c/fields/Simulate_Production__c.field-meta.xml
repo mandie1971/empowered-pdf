@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Simulate_Production__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Developer use: treat this sandbox or scratch org like production so the free limits can be tested. Subscribers can't see or set it.</description>
+    <externalId>false</externalId>
+    <label>Simulate Production</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

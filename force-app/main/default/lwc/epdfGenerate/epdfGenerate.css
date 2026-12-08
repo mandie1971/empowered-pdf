@@ -1,0 +1,9 @@
+.preview {
+    border: 1px solid var(--slds-g-color-border-base-1, #dddbda);
+    border-radius: 0.25rem;
+    background: #ffffff;
+    color: #222222;
+    padding: 1rem;
+    max-height: 28rem;
+    overflow: auto;
+}

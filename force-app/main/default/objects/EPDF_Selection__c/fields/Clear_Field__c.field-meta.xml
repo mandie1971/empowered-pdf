@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Clear_Field__c</fullName>
+    <inlineHelpText>Field cleared on each record when the batch is marked as sent, e.g. the field that requested the letter. Blank = clear nothing.</inlineHelpText>
+    <label>Clear After Sending</label>
+    <length>255</length>
+    <type>Text</type>
+</CustomField>
