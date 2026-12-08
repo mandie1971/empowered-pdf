@@ -1,9 +1,11 @@
 # Empowered PDF: Code Analyzer false positives
 
+Notes on Code Analyzer's security findings, written ahead of a future AppExchange security review.
+
 Scan: `sf code-analyzer run --rule-selector Recommended:Security --rule-selector AppExchange`
 Package: Empowered PDF (namespace `agncy`), managed 2GP.
 
-The scan reports three findings. Each one is explained below. A note on dynamic SOQL follows, because reviewers often ask about it even though the scan no longer flags it.
+The scan reports three findings. Each one is explained below. A note on dynamic SOQL follows, because people often ask about it even though the scan no longer flags it.
 
 ---
 
@@ -25,7 +27,7 @@ The field API name cannot be changed because it is part of a released managed pa
 
 **Finding:** "Avoid unescaped user controlled content in EL" on `{!css}` and `{!html}`, which use `escape="false"`.
 
-**Why this is a false positive:** This page renders a merged document template as a PDF (`renderAs="pdf"`). `{!html}` *is* the document markup, so it must be output as HTML. Escaping it would print the tags as text. The content is controlled as follows:
+**Why this is a false positive:** This page renders a merged document template as a PDF (`renderAs="pdf"`). `{!html}` _is_ the document markup, so it must be output as HTML. Escaping it would print the tags as text. The content is controlled as follows:
 
 - **Template HTML** (`EPDF_Template__c.Body__c`) is written only by admins (users with edit access to Empowered PDF Templates, granted by the `EPDF_Admin` permission set).
 - **Record field values** merged into the template are HTML-escaped (`String.escapeHtml4()` in `EPDF_MergeService.renderNodes`). The only exception is when the template author explicitly marks a field `|raw`, for example to show a rich text field.
@@ -57,7 +59,7 @@ Tests: `EPDF_FilterSqlTests` covers every accepted shape and many rejected injec
 
 ---
 
-## Other changes made for this review
+## Other changes made in 1.4.0
 
 - All SOQL and DML flagged for CRUD/FLS now run in user mode (`WITH USER_MODE` / `AccessLevel.USER_MODE`).
 - Lightning components no longer use `innerHTML`. Preview HTML is parsed with `DOMParser` into an inert document. Scripts, frames, forms, `on*` event attributes and `javascript:`/`data:` URLs are removed, and the clean nodes are appended (`c/epdfSafeHtml`).
